@@ -1,0 +1,139 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using ArtTrainer.Models
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    var user = await UserManager.GetUserAsync(User);
+    var profile = user?.Profile;
+
+    <div class="nav-user">
+        <div class="user-dropdown">
+            <button class="user-toggle">
+                <img src="@(profile?.AvatarUrl ?? "/images/default-avatar.png")"
+                     alt="Аватар"
+                     class="user-avatar-small" />
+                <span class="user-name">@user?.DisplayName</span>
+                <span class="material-icons">arrow_drop_down</span>
+            </button>
+
+            <div class="user-menu">
+                <a asp-controller="Profile" asp-action="Index" class="user-menu-item">
+                    <span class="material-icons">person</span>
+                    Мой профиль
+                </a>
+                <a asp-controller="Profile" asp-action="Artworks" class="user-menu-item">
+                    <span class="material-icons">palette</span>
+                    Мои работы
+                </a>
+                <div class="user-menu-divider"></div>
+                <a href="#" class="user-menu-item" onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
+                    <span class="material-icons">logout</span>
+                    Выйти
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <form id="logoutForm" asp-controller="Account" asp-action="Logout" method="post" style="display: none;">
+        @Html.AntiForgeryToken()
+    </form>
+}
+else
+{
+    <div class="nav-auth">
+        <a asp-controller="Account" asp-action="Login" class="nav-link">Войти</a>
+        <a asp-controller="Account" asp-action="Register" class="btn btn-primary">Регистрация</a>
+    </div>
+}
+
+<style>
+    .nav-user {
+        position: relative;
+    }
+
+    .user-dropdown {
+        position: relative;
+    }
+
+    .user-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        cursor: pointer;
+        padding: 8px 12px;
+        border-radius: 8px;
+        transition: background 0.3s ease;
+    }
+
+        .user-toggle:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .user-name {
+        font-weight: 500;
+    }
+
+    .user-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 8px 0;
+        min-width: 200px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        display: none;
+        z-index: 1000;
+    }
+
+    .user-dropdown:hover .user-menu {
+        display: block;
+    }
+
+    .user-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: background 0.3s ease;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+    }
+
+        .user-menu-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+    .user-menu-divider {
+        height: 1px;
+        background: var(--border-color);
+        margin: 8px 0;
+    }
+
+    .logout-btn {
+        color: #ef476f;
+    }
+
+    .nav-auth {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+</style>

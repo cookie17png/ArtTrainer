@@ -1,0 +1,491 @@
+﻿@model ArtTrainer.Models.UserProfile
+@{
+    ViewData["Title"] = "Редактирование профиля";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="profile-edit-card">
+                <h2 class="mb-4">Редактирование профиля</h2>
+
+                <!-- Индикатор заполнения профиля -->
+                <div class="profile-completion">
+                    <div class="completion-header">
+                        <span>Заполнение профиля</span>
+                        <span class="completion-percentage" id="completionPercent">0%</span>
+                    </div>
+                    <div class="completion-bar">
+                        <div class="completion-fill" id="completionFill" style="width: 0%"></div>
+                    </div>
+                    <div class="completion-tips">
+                        <span class="material-icons">info</span>
+                        Заполните больше информации для лучшего отображения вашего профиля
+                    </div>
+                </div>
+
+                <!-- Уведомления -->
+                <div class="form-notification info" id="requiredFieldsNote">
+                    <span class="material-icons">info</span>
+                    Поля отмеченные <span class="required-indicator">*</span> обязательны для заполнения
+                </div>
+
+                <form asp-action="Edit" method="post" id="profileForm">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Секция аватара -->
+                    <div class="form-section">
+                        <h4>Аватар профиля</h4>
+                        <div class="form-field">
+                            <div class="file-upload-area" id="avatarUploadArea">
+                                <div class="upload-content">
+                                    <div class="upload-icon"><span class="material-icons">cloud_upload</span></div>
+                                    <p>Перетащите изображение или кликните для выбора</p>
+                                    <p class="upload-hint">Рекомендуемый размер: 400x400px, JPG, PNG, WEBP (до 5MB)</p>
+                                </div>
+                                <input type="file" id="avatarFile" name="avatarFile" accept="image/*" style="display: none;"
+                                       onchange="handleAvatarUpload(this)" />
+                            </div>
+                            <div class="field-hint">Аватар будет отображаться рядом с вашими работами и в профиле</div>
+                            <div class="validation-error" id="avatarError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="avatarErrorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Основная информация -->
+                    <div class="form-section">
+                        <h4>Основная информация</h4>
+
+                        <div class="form-field">
+                            <label for="Bio">
+                                <span class="material-icons">description</span>
+                                О себе
+                                <span class="optional-indicator">(необязательно)</span>
+                            </label>
+                            <textarea asp-for="Bio" class="form-control" rows="4"
+                                      placeholder="Расскажите о своих художественных интересах, стилях, целях..."
+                                      maxlength="500"></textarea>
+                            <div class="field-hint">
+                                Максимум 500 символов. Расскажите что-то интересное о себе!
+                            </div>
+                            <div class="validation-error" id="bioError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="bioErrorMessage"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="Location">
+                                <span class="material-icons">location_on</span>
+                                Местоположение
+                                <span class="optional-indicator">(необязательно)</span>
+                            </label>
+                            <input asp-for="Location" class="form-control" placeholder="Город, страна" />
+                            <div class="field-hint">
+                                Поможет другим художникам найти единомышленников рядом
+                            </div>
+                            <div class="validation-error" id="locationError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="locationErrorMessage"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="Website">
+                                <span class="material-icons">link</span>
+                                Веб-сайт
+                                <span class="optional-indicator">(необязательно)</span>
+                            </label>
+                            <input asp-for="Website" class="form-control" placeholder="https://example.com" />
+                            <div class="field-hint">
+                                Ссылка на ваш сайт, портфолио или блог
+                            </div>
+                            <div class="validation-error" id="websiteError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="websiteErrorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Социальные сети -->
+                    <div class="form-section">
+                        <h4>Социальные сети</h4>
+
+                        <div class="form-field">
+                            <label for="InstagramUrl">
+                                <span class="material-icons">photo_camera</span>
+                                Instagram
+                                <span class="optional-indicator">(необязательно)</span>
+                            </label>
+                            <input asp-for="InstagramUrl" class="form-control" placeholder="https://instagram.com/username" />
+                            <div class="validation-error" id="instagramError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="instagramErrorMessage"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="ArtStationUrl">
+                                <span class="material-icons">palette</span>
+                                ArtStation
+                                <span class="optional-indicator">(необязательно)</span>
+                            </label>
+                            <input asp-for="ArtStationUrl" class="form-control" placeholder="https://artstation.com/username" />
+                            <div class="validation-error" id="artstationError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="artstationErrorMessage"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="DeviantArtUrl">
+                                <span class="material-icons">brush</span>
+                                DeviantArt
+                                <span class="optional-indicator">(необязательно)</span>
+                            </label>
+                            <input asp-for="DeviantArtUrl" class="form-control" placeholder="https://deviantart.com/username" />
+                            <div class="validation-error" id="deviantartError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="deviantartErrorMessage"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="PinterestUrl">
+                                <span class="material-icons">collections</span>
+                                Pinterest
+                                <span class="optional-indicator">(необязательно)</span>
+                            </label>
+                            <input asp-for="PinterestUrl" class="form-control" placeholder="https://pinterest.com/username" />
+                            <div class="validation-error" id="pinterestError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="pinterestErrorMessage"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Настройки кастомизации -->
+                    <div class="form-section customization-section">
+                        <h4><span class="material-icons">palette</span> Кастомизация профиля</h4>
+
+                        <div class="form-field">
+                            <label for="PreferredStyle">
+                                <span class="material-icons">style</span>
+                                Предпочитаемый стиль
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <select asp-for="PreferredStyle" class="form-control" id="preferredStyle" required>
+                                <option value="realism">Реализм</option>
+                                <option value="anime">Аниме</option>
+                                <option value="digital">Цифровой рисунок</option>
+                                <option value="watercolor">Акварель</option>
+                                <option value="oil">Масляная живопись</option>
+                                <option value="sketch">Эскиз</option>
+                                <option value="fantasy">Фэнтези</option>
+                                <option value="impressionism">Импрессионизм</option>
+                                <option value="abstract">Абстракция</option>
+                            </select>
+                            <div class="field-hint">
+                                Основной стиль, в котором вы предпочитаете работать
+                            </div>
+                            <div class="validation-error" id="styleError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="styleErrorMessage"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="PreferredDifficulty">
+                                <span class="material-icons">speed</span>
+                                Уровень сложности
+                                <span class="required-indicator">*</span>
+                            </label>
+                            <select asp-for="PreferredDifficulty" class="form-control" id="preferredDifficulty" required>
+                                <option value="beginner">Начинающий</option>
+                                <option value="intermediate">Средний</option>
+                                <option value="advanced">Продвинутый</option>
+                            </select>
+                            <div class="validation-error" id="difficultyError" style="display: none;">
+                                <span class="material-icons">error</span>
+                                <span id="difficultyErrorMessage"></span>
+                            </div>
+                        </div>
+
+                        <h5 class="mt-4 mb-3">Цветовая тема профиля</h5>
+                        <div class="theme-selector">
+                            <div class="theme-option" style="background: var(--gradient-2);" onclick="selectTheme('gradient-2')">
+                                <span class="material-icons">palette</span>
+                            </div>
+                            <div class="theme-option" style="background: var(--gradient-3);" onclick="selectTheme('gradient-3')">
+                                <span class="material-icons">palette</span>
+                            </div>
+                            <div class="theme-option" style="background: var(--score-excellent);" onclick="selectTheme('excellent')">
+                                <span class="material-icons">emoji_events</span>
+                            </div>
+                            <div class="theme-option" style="background: var(--score-good);" onclick="selectTheme('good')">
+                                <span class="material-icons">star</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="selectedTheme" name="SelectedTheme" value="gradient-2" />
+
+                        <div class="form-check mt-4">
+                            <input asp-for="ShowProgressPublic" class="form-check-input" id="showProgress" />
+                            <label asp-for="ShowProgressPublic" class="form-check-label">
+                                Показывать мой прогресс публично
+                            </label>
+                            <div class="field-hint">
+                                Другие пользователи смогут видеть ваши достижения и статистику
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">Сохранить изменения</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeForm();
+            updateProfileCompletion();
+
+            // Валидация в реальном времени
+            document.querySelectorAll('.form-control').forEach(input => {
+                input.addEventListener('blur', validateField);
+                input.addEventListener('input', updateProfileCompletion);
+            });
+
+            // Загрузка аватара
+            const avatarUploadArea = document.getElementById('avatarUploadArea');
+            const avatarFileInput = document.getElementById('avatarFile');
+
+            if (avatarUploadArea) {
+                avatarUploadArea.addEventListener('click', () => avatarFileInput.click());
+
+                ['dragover', 'dragenter'].forEach(event => {
+                    avatarUploadArea.addEventListener(event, (e) => {
+                        e.preventDefault();
+                        avatarUploadArea.classList.add('drag-over');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(event => {
+                    avatarUploadArea.addEventListener(event, (e) => {
+                        e.preventDefault();
+                        avatarUploadArea.classList.remove('drag-over');
+                    });
+                });
+
+                avatarUploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        avatarFileInput.files = e.dataTransfer.files;
+                        handleAvatarUpload(avatarFileInput);
+                    }
+                });
+            }
+        });
+
+        function initializeForm() {
+            // Восстанавливаем выбранную тему из localStorage
+            const savedTheme = localStorage.getItem('profileTheme') || 'gradient-2';
+            selectTheme(savedTheme);
+
+            // Восстанавливаем настройки из модели
+            const preferredStyle = '@Model.PreferredStyle';
+            if (preferredStyle) {
+                document.getElementById('preferredStyle').value = preferredStyle;
+            }
+
+            const preferredDifficulty = '@Model.PreferredDifficulty';
+            if (preferredDifficulty) {
+                document.getElementById('preferredDifficulty').value = preferredDifficulty;
+            }
+        }
+
+        function selectTheme(theme) {
+            // Убираем выделение со всех тем
+            document.querySelectorAll('.theme-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+
+            // Выделяем выбранную тему
+            const selectedOption = document.querySelector(`.theme-option[onclick*="${theme}"]`);
+            if (selectedOption) {
+                selectedOption.classList.add('selected');
+            }
+
+            // Сохраняем в скрытое поле
+            document.getElementById('selectedTheme').value = theme;
+
+            // Сохраняем в localStorage
+            localStorage.setItem('profileTheme', theme);
+        }
+
+        function handleAvatarUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            // Очищаем предыдущие ошибки
+            hideError('avatar');
+
+            // Проверка типа файла
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                showError('avatar', 'Неподдерживаемый формат файла. Используйте JPG, PNG, GIF или WEBP.');
+                return;
+            }
+
+            // Проверка размера файла (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showError('avatar', 'Файл слишком большой. Максимальный размер: 5MB.');
+                return;
+            }
+
+            // Показываем превью
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Здесь можно добавить превью аватара
+                console.log('Avatar uploaded:', file.name);
+                // Обновляем индикатор заполнения
+                updateProfileCompletion();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function validateField(event) {
+            const field = event.target;
+            const fieldName = field.id;
+            const value = field.value.trim();
+
+            // Очищаем предыдущие ошибки
+            hideError(fieldName);
+
+            // Валидация URL полей
+            if (fieldName.includes('Url') && value) {
+                if (!isValidUrl(value)) {
+                    showError(fieldName, 'Пожалуйста, введите корректный URL (начинается с http:// или https://)');
+                    return;
+                }
+            }
+
+            // Валидация Bio (макс 500 символов)
+            if (fieldName === 'Bio' && value.length > 500) {
+                showError(fieldName, 'Описание не должно превышать 500 символов.');
+                return;
+            }
+
+            // Валидация обязательных полей
+            if (field.hasAttribute('required') && !value) {
+                showError(fieldName, 'Это поле обязательно для заполнения.');
+                return;
+            }
+        }
+
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function showError(fieldName, message) {
+            const errorElement = document.getElementById(`${fieldName}Error`);
+            const messageElement = document.getElementById(`${fieldName}ErrorMessage`);
+
+            if (errorElement && messageElement) {
+                messageElement.textContent = message;
+                errorElement.style.display = 'flex';
+
+                // Добавляем красную рамку полю
+                const field = document.getElementById(fieldName);
+                if (field) {
+                    field.style.borderColor = 'var(--danger-color)';
+                    field.style.boxShadow = '0 0 0 3px rgba(239, 71, 111, 0.1)';
+                }
+            }
+        }
+
+        function hideError(fieldName) {
+            const errorElement = document.getElementById(`${fieldName}Error`);
+            if (errorElement) {
+                errorElement.style.display = 'none';
+            }
+
+            // Убираем красную рамку
+            const field = document.getElementById(fieldName);
+            if (field) {
+                field.style.borderColor = '';
+                field.style.boxShadow = '';
+            }
+        }
+
+        function updateProfileCompletion() {
+            const fields = [
+                'preferredStyle',
+                'preferredDifficulty',
+                'Bio',
+                'Location',
+                'InstagramUrl',
+                'avatarFile'
+            ];
+
+            let completed = 0;
+            let total = fields.length;
+
+            fields.forEach(fieldName => {
+                const field = document.getElementById(fieldName);
+                if (field) {
+                    if (field.type === 'file') {
+                        if (field.files && field.files.length > 0) completed++;
+                    } else if (field.value && field.value.trim() !== '') {
+                        completed++;
+                    }
+                }
+            });
+
+            const percentage = Math.round((completed / total) * 100);
+            document.getElementById('completionPercent').textContent = `${percentage}%`;
+            document.getElementById('completionFill').style.width = `${percentage}%`;
+        }
+
+        // Валидация формы перед отправкой
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            let isValid = true;
+
+            // Проверяем обязательные поля
+            const requiredFields = document.querySelectorAll('[required]');
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    showError(field.id, 'Это поле обязательно для заполнения.');
+                    isValid = false;
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                showNotification('Пожалуйста, заполните все обязательные поля', 'error');
+            }
+        });
+
+        function showNotification(message, type = 'info') {
+            // Используем существующую функцию showNotification или создаем новую
+            if (window.showNotification) {
+                window.showNotification(message, type);
+            } else {
+                alert(message);
+            }
+        }
+    </script>
+}

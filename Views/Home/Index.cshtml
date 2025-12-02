@@ -1,0 +1,426 @@
+﻿@model ArtTrainer.Models.ArtRequest
+@{
+    ViewData["Title"] = "Art Trainer - Генератор тренировок";
+}
+
+<header class="app-header">
+    <div class="header-content">
+        <div class="logo">
+            <span class="material-icons logo-icon">palette</span>
+            Art Trainer
+        </div>
+        <nav class="nav-links">
+            <a href="/Home" class="nav-link active">
+                <span class="material-icons">home</span>
+                Главная
+            </a>
+            <a href="/Home/Exercise" class="nav-link">
+                <span class="material-icons">fitness_center</span>
+                Тренировка
+            </a>
+            <!-- Добавьте ссылку на профиль -->
+            @if (User.Identity.IsAuthenticated)
+            {
+                <a href="/Profile" class="nav-link">
+                    <span class="material-icons">person</span>
+                    Профиль
+                </a>
+            }
+        </nav>
+
+        <!-- Добавьте partial для входа/профиля -->
+        <partial name="_LoginPartial" />
+    </div>
+</header>
+
+<div class="container">
+    <div class="header">
+        <h1 class="title">
+            Art Trainer
+        </h1>
+        <p class="subtitle">Твой персональный тренер по искусству с искусственным интеллектом</p>
+
+        <div class="stats-container">
+            <div class="stat-item interactive-hover">
+                <div class="stat-value">∞</div>
+                <div class="stat-label">Тем для творчества</div>
+            </div>
+            <div class="stat-item interactive-hover">
+                <div class="stat-value">AI</div>
+                <div class="stat-label">Умная оценка</div>
+            </div>
+            <div class="stat-item interactive-hover">
+                <div class="stat-value">24/7</div>
+                <div class="stat-label">Всегда доступен</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="generation-card">
+        <h2 style="text-align: center; margin-bottom: 30px; font-size: 1.8em;">
+            <span class="material-icons">rocket_launch</span> Начни свой творческий путь
+        </h2>
+
+        <!-- ИСПРАВЛЕНИЕ: Убедимся, что форма отправляется правильно -->
+        <form id="generateForm" asp-action="GenerateExercise" asp-controller="Home" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label for="Theme">
+                    <span class="material-icons">topic</span>
+                    Выбери тему для тренировки:
+                </label>
+                <input type="text" id="Theme" name="Theme" class="form-control"
+                       placeholder="Например: портрет, пейзаж, натюрморт, фэнтези..."
+                       list="suggestions" required>
+                <datalist id="suggestions">
+                    <option value="Портрет человека в стиле импрессионизм" />
+                    <option value="Городской пейзаж ночью" />
+                    <option value="Морский пейзаж с штормом" />
+                    <option value="Натюрморт с фруктами и цветами" />
+                    <option value="Абстрактная композиция с геометрическими формами" />
+                    <option value="Животные в движении" />
+                    <option value="Фэнтези персонаж с магией" />
+                    <option value="Космический пейзаж с туманностями" />
+                    <option value="Сказочный лес с волшебными существами" />
+                    <option value="Архитектура будущего" />
+                </datalist>
+                <p style="margin-top: 8px; font-size: 0.9em; opacity: 0.7;">
+                    <span class="material-icons">tips_and_updates</span> Совет: Будь конкретнее для лучших результатов
+                </p>
+            </div>
+
+            <!-- Выбор уровня сложности -->
+            <div class="form-group">
+                <label>
+                    <span class="material-icons">speed</span>
+                    Уровень сложности:
+                </label>
+                <div class="difficulty-selector">
+                    <div class="difficulty-option selected" data-difficulty="beginner" onclick="selectDifficulty('beginner')">
+                        <span class="difficulty-icon"><span class="material-icons">eco</span></span>
+                        <div class="difficulty-label">Низкий</div>
+                        <div class="difficulty-description">Для начинающих художников</div>
+                    </div>
+                    <div class="difficulty-option" data-difficulty="intermediate" onclick="selectDifficulty('intermediate')">
+                        <span class="difficulty-icon"><span class="material-icons">flash_on</span></span>
+                        <div class="difficulty-label">Средний</div>
+                        <div class="difficulty-description">Для продолжающих</div>
+                    </div>
+                    <div class="difficulty-option" data-difficulty="advanced" onclick="selectDifficulty('advanced')">
+                        <span class="difficulty-icon"><span class="material-icons">local_fire_department</span></span>
+                        <div class="difficulty-label">Высокий</div>
+                        <div class="difficulty-description">Для опытных художников</div>
+                    </div>
+                </div>
+                <input type="hidden" id="Difficulty" name="Difficulty" value="beginner" />
+            </div>
+
+            <!-- Выбор стиля -->
+            <div class="form-group">
+                <label>
+                    <span class="material-icons">style</span>
+                    Стиль выполнения:
+                </label>
+                <div class="style-selector">
+                    <div class="style-option selected" data-style="realism" onclick="selectStyle('realism')">
+                        <span class="style-icon"><span class="material-icons">photo</span></span>
+                        <div class="style-label">Реализм</div>
+                    </div>
+                    <div class="style-option" data-style="anime" onclick="selectStyle('anime')">
+                        <span class="style-icon"><span class="material-icons">visibility</span></span>
+                        <div class="style-label">Аниме</div>
+                    </div>
+                    <div class="style-option" data-style="digital" onclick="selectStyle('digital')">
+                        <span class="style-icon"><span class="material-icons">computer</span></span>
+                        <div class="style-label">Цифровой рисунок</div>
+                    </div>
+                    <div class="style-option" data-style="watercolor" onclick="selectStyle('watercolor')">
+                        <span class="style-icon"><span class="material-icons">water_drop</span></span>
+                        <div class="style-label">Акварель</div>
+                    </div>
+                    <div class="style-option" data-style="oil" onclick="selectStyle('oil')">
+                        <span class="style-icon"><span class="material-icons">format_paint</span></span>
+                        <div class="style-label">Масляная живопись</div>
+                    </div>
+                    <div class="style-option" data-style="sketch" onclick="selectStyle('sketch')">
+                        <span class="style-icon"><span class="material-icons">draw</span></span>
+                        <div class="style-label">Эскиз</div>
+                    </div>
+
+                    <div class="style-option" data-style="fantasy" onclick="selectStyle('fantasy')">
+                        <span class="style-icon"><span class="material-icons">auto_awesome</span></span>
+                        <div class="style-label">Фэнтези</div>
+                    </div>
+                    <div class="style-option" data-style="impressionism" onclick="selectStyle('impressionism')">
+                        <span class="style-icon"><span class="material-icons">filter_vintage</span></span>
+                        <div class="style-label">Импрессионизм</div>
+                    </div>
+                    <div class="style-option" data-style="abstract" onclick="selectStyle('abstract')">
+                        <span class="style-icon"><span class="material-icons">blur_on</span></span>
+                        <div class="style-label">Абстракция</div>
+                    </div>
+                </div>
+                <input type="hidden" id="Style" name="Style" value="realism" />
+            </div>
+
+            <button type="submit" class="generate-btn pulse-attention" id="generateBtn">
+                <span class="material-icons">palette</span>
+                <span class="btn-text">Сгенерировать тренировку</span>
+                <div class="loading-spinner" style="display: none;">
+                    <div class="spinner"></div>
+                    <span class="loading-text">Генерируем тренировку...</span>
+                </div>
+            </button>
+        </form>
+    </div>
+
+    <div class="exercise-card" style="background: rgba(6, 214, 160, 0.1);">
+        <h2 style="text-align: center; margin-bottom: 20px;">
+            <span class="material-icons">auto_awesome</span> Как это работает?
+        </h2>
+        <div class="grid-4">
+            <div class="interactive-hover" style="text-align: center; padding: 20px;">
+                <div style="font-size: 2.5em; margin-bottom: 10px; color: var(--primary-color);">
+                    <span class="material-icons">description</span>
+                </div>
+                <h3>Выбери тему и настройки</h3>
+                <p>Любую идею для рисования с подходящим стилем и сложностью</p>
+            </div>
+            <div class="interactive-hover" style="text-align: center; padding: 20px;">
+                <div style="font-size: 2.5em; margin-bottom: 10px; color: var(--accent-color);">
+                    <span class="material-icons">assignment</span>
+                </div>
+                <h3>Получи задание</h3>
+                <p>Детальные инструкции от ИИ с учетом твоего уровня</p>
+            </div>
+            <div class="interactive-hover" style="text-align: center; padding: 20px;">
+                <div style="font-size: 2.5em; margin-bottom: 10px; color: var(--warning-color);">
+                    <span class="material-icons">brush</span>
+                </div>
+                <h3>Нарисуй работу</h3>
+                <p>Следуй советам и твори в выбранном стиле</p>
+            </div>
+            <div class="interactive-hover" style="text-align: center; padding: 20px;">
+                <div style="font-size: 2.5em; margin-bottom: 10px; color: var(--primary-light);">
+                    <span class="material-icons">analytics</span>
+                </div>
+                <h3>Получи оценку</h3>
+                <p>Детальный разбор от ИИ с учетом твоего уровня</p>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="error-message">
+            <span class="material-icons">error</span>
+            @TempData["Error"]
+        </div>
+    }
+</div>
+
+<footer class="app-footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3><span class="material-icons">palette</span> Art Trainer</h3>
+            <p>Твой персональный тренер по искусству с искусственным интеллектом. Развивай художественные навыки с помощью умных тренировок и детального анализа.</p>
+        </div>
+        <div class="footer-section">
+            <h3><span class="material-icons">link</span> Быстрые ссылки</h3>
+            <ul class="footer-links">
+                <li><a href="/"><span class="material-icons">home</span>Главная</a></li>
+                <li><a href="/Home/Exercise"><span class="material-icons">fitness_center</span>Тренировка</a></li>
+                <li><a href="/Home/Evaluation"><span class="material-icons">analytics</span>Оценка</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h3><span class="material-icons">contact_support</span> Поддержка</h3>
+            <ul class="footer-links">
+                <li><a href="#"><span class="material-icons">help</span>Помощь</a></li>
+                <li><a href="#"><span class="material-icons">feedback</span>Обратная связь</a></li>
+                <li><a href="#"><span class="material-icons">privacy_tip</span>Конфиденциальность</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2025 Art Trainer. Все права защищены. Разработано с <span class="material-icons" style="color: var(--accent-color); font-size: 14px;">favorite</span> для художников.</p>
+    </div>
+</footer>
+
+@section Scripts {
+    <script>
+        // Функция для выбора уровня сложности
+        function selectDifficulty(level) {
+            const options = document.querySelectorAll('.difficulty-option');
+            options.forEach(option => option.classList.remove('selected'));
+
+            const selectedOption = document.querySelector(`[data-difficulty="${level}"]`);
+            if (selectedOption) {
+                selectedOption.classList.add('selected');
+
+                // Сохраняем выбор в hidden input
+                const difficultyInput = document.getElementById('Difficulty');
+                if (difficultyInput) {
+                    difficultyInput.value = level;
+                }
+
+                // Сохраняем выбор в localStorage
+                localStorage.setItem('selectedDifficulty', level);
+                showNotification(`Выбран уровень: ${getDifficultyLabel(level)}`, 'success');
+            }
+        }
+
+        // Функция для выбора стиля
+        function selectStyle(style) {
+            const options = document.querySelectorAll('.style-option');
+            options.forEach(option => option.classList.remove('selected'));
+
+            const selectedOption = document.querySelector(`[data-style="${style}"]`);
+            if (selectedOption) {
+                selectedOption.classList.add('selected');
+
+                // Сохраняем выбор в hidden input
+                const styleInput = document.getElementById('Style');
+                if (styleInput) {
+                    styleInput.value = style;
+                }
+
+                // Сохраняем выбор в localStorage
+                localStorage.setItem('selectedStyle', style);
+                showNotification(`Выбран стиль: ${getStyleLabel(style)}`, 'success');
+            }
+        }
+
+        // Получение метки уровня сложности
+        function getDifficultyLabel(level) {
+            const labels = {
+                'beginner': 'Низкий',
+                'intermediate': 'Средний',
+                'advanced': 'Высокий'
+            };
+            return labels[level] || level;
+        }
+
+        // Получение метки стиля
+        function getStyleLabel(style) {
+            const labels = {
+                'realism': 'Реализм',
+                'anime': 'Аниме',
+                'digital': 'Цифровой рисунок',
+                'watercolor': 'Акварель',
+                'oil': 'Масляная живопись',
+                'sketch': 'Эскиз',
+                'comic': 'Комикс',
+                'fantasy': 'Фэнтези',
+                'impressionism': 'Импрессионизм',
+                'abstract': 'Абстракция'
+            };
+            return labels[style] || style;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const generateForm = document.getElementById('generateForm');
+            if (generateForm) {
+                generateForm.addEventListener('submit', function(e) {
+                    const btn = document.getElementById('generateBtn');
+                    const btnText = btn.querySelector('.btn-text');
+                    const loadingSpinner = btn.querySelector('.loading-spinner');
+
+                    btnText.style.display = 'none';
+                    loadingSpinner.style.display = 'flex';
+                    btn.disabled = true;
+
+                    const loadingTexts = [
+                        "Генерируем тренировку...",
+                        "Создаём уникальное задание...",
+                        "Формируем практические советы...",
+                        "Почти готово...",
+                        "Запускаем творческий процесс..."
+                    ];
+
+                    let currentIndex = 0;
+                    const textElement = loadingSpinner.querySelector('.loading-text');
+
+                    const interval = setInterval(() => {
+                        currentIndex = (currentIndex + 1) % loadingTexts.length;
+                        textElement.textContent = loadingTexts[currentIndex];
+                    }, 2500);
+
+                    // Очищаем интервал при завершении загрузки
+                    window.addEventListener('beforeunload', () => {
+                        clearInterval(interval);
+                    });
+
+                    console.log("Form submitted to:", this.action);
+                    console.log("Theme value:", document.getElementById('Theme').value);
+                    console.log("Difficulty value:", document.getElementById('Difficulty').value);
+                    console.log("Style value:", document.getElementById('Style').value);
+                });
+            }
+
+            // Фокус на поле ввода при загрузке
+            const themeInput = document.getElementById('Theme');
+            if (themeInput) {
+                setTimeout(() => {
+                    themeInput.focus();
+                }, 500);
+            }
+
+            // Восстанавливаем выбранные настройки из localStorage
+            const savedDifficulty = localStorage.getItem('selectedDifficulty');
+            const savedStyle = localStorage.getItem('selectedStyle');
+
+            if (savedDifficulty) {
+                selectDifficulty(savedDifficulty);
+            }
+
+            if (savedStyle) {
+                selectStyle(savedStyle);
+            }
+
+            showNotification('Добро пожаловать в Art Trainer! 🎨', 'success');
+        });
+
+        function showNotification(message, type = 'info') {
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => notification.remove());
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}-message`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 12px;
+                color: white;
+                font-weight: 600;
+                z-index: 10000;
+                animation: slideInRight 0.5s ease;
+                max-width: 300px;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            `;
+
+            if (type === 'success') {
+                notification.style.background = 'linear-gradient(135deg, #06D6A0, #118AB2)';
+            } else if (type === 'error') {
+                notification.style.background = 'linear-gradient(135deg, #EF476F, #9D4EDD)';
+            } else {
+                notification.style.background = 'linear-gradient(135deg, #8B5CF6, #4F46E5)';
+            }
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.5s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 500);
+            }, 3000);
+        }
+    </script>
+}

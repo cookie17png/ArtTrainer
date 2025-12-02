@@ -1,0 +1,1350 @@
+﻿@model ArtTrainer.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "Мой профиль";
+    var user = Model.Profile.User;
+}
+
+<header class="app-header">
+    <div class="header-content">
+        <div class="logo">
+            <span class="material-icons logo-icon">palette</span>
+            Art Trainer
+        </div>
+        <nav class="nav-links">
+            <a href="/Home" class="nav-link">
+                <span class="material-icons">home</span>
+                Главная
+            </a>
+            <a href="/Home/Exercise" class="nav-link">
+                <span class="material-icons">fitness_center</span>
+                Тренировка
+            </a>
+            <a href="/Profile" class="nav-link active">
+                <span class="material-icons">person</span>
+                Профиль
+            </a>
+        </nav>
+
+        <!-- Добавьте partial для входа/профиля -->
+        <partial name="_LoginPartial" />
+    </div>
+</header>
+
+<div class="bg-overlay"></div>
+
+<div class="container">
+    <!-- Баннер профиля -->
+    <div class="profile-banner" style="background-image: url('@Model.Profile.BannerUrl');">
+        <div class="banner-content">
+            <div class="banner-avatar" id="avatarContainer">
+                @if (!string.IsNullOrEmpty(Model.Profile.AvatarUrl))
+                {
+                    <img src="@Model.Profile.AvatarUrl" alt="Аватар @user.DisplayName" />
+                }
+                else
+                {
+                    <div class="avatar-placeholder">
+                        <span class="material-icons">person</span>
+                    </div>
+                }
+                <div class="avatar-upload-overlay" onclick="document.getElementById('avatarUploadModal').style.display='flex'">
+                    <span class="material-icons upload-icon">photo_camera</span>
+                </div>
+            </div>
+            <div class="banner-info">
+                <h1>@user.DisplayName</h1>
+                <p>
+                    <span class="material-icons">email</span> @user.Email
+                    @if (!string.IsNullOrEmpty(Model.Profile.Location))
+                    {
+                        <span class="mx-3">•</span>
+                        <span class="material-icons">location_on</span>
+ 
+                        @Model.Profile.Location
+                    }
+                </p>
+            </div>
+        </div>
+
+        <!-- Кнопка изменения баннера -->
+        <button class="banner-edit-btn" onclick="document.getElementById('bannerUploadModal').style.display='flex'">
+            <span class="material-icons">photo_camera</span>
+            Изменить баннер
+        </button>
+    </div>
+
+    <!-- Основная информация -->
+    <div class="profile-main-content">
+        <div class="profile-section">
+            <div class="section-header">
+                <h2><span class="material-icons">info</span> О себе</h2>
+                <a asp-action="Edit" class="edit-btn">
+                    <span class="material-icons">edit</span>
+                    Редактировать
+                </a>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Profile.Bio))
+            {
+                <div class="bio-content">@Model.Profile.Bio</div>
+            }
+            else
+            {
+                <div class="empty-bio">
+                    <span class="material-icons">info</span>
+                    Расскажите о себе в настройках профиля
+                </div>
+            }
+        </div>
+
+        <!-- Кастомизация профиля -->
+        <div class="customization-section">
+            <h2><span class="material-icons">palette</span> Кастомизация</h2>
+
+            <div class="customization-grid">
+                <!-- Значки достижений -->
+                <div class="customization-item" onclick="showBadges()">
+                    <div class="customization-icon">
+                        <span class="material-icons">emoji_events</span>
+                    </div>
+                    <div class="customization-label">Значки</div>
+                    <div class="customization-description">
+                        Коллекция ваших достижений и наград
+                    </div>
+                </div>
+
+                <!-- Темы профиля -->
+                <div class="customization-item" onclick="showThemes()">
+                    <div class="customization-icon">
+                        <span class="material-icons">color_lens</span>
+                    </div>
+                    <div class="customization-label">Темы</div>
+                    <div class="customization-description">
+                        Измените цветовую схему профиля
+                    </div>
+                </div>
+
+                <!-- Отображение работ -->
+                <div class="customization-item" onclick="showGallerySettings()">
+                    <div class="customization-icon">
+                        <span class="material-icons">collections</span>
+                    </div>
+                    <div class="customization-label">Галерея</div>
+                    <div class="customization-description">
+                        Настройте отображение ваших работ
+                    </div>
+                </div>
+
+                <!-- Статистика -->
+                <div class="customization-item" onclick="showStatsSettings()">
+                    <div class="customization-icon">
+                        <span class="material-icons">analytics</span>
+                    </div>
+                    <div class="customization-label">Статистика</div>
+                    <div class="customization-description">
+                        Что показывать в вашей статистике
+                    </div>
+                </div>
+            </div>
+
+            <!-- Отображение текущих значков -->
+            <div class="badges-section">
+                <div class="badge-item animated">
+                    <span class="material-icons badge-icon">auto_awesome</span>
+                    <span>Новичок</span>
+                </div>
+                @if (Model.Stats["totalArtworks"] >= 10)
+                {
+                    <div class="badge-item">
+                        <span class="material-icons badge-icon">palette</span>
+                        <span>Продуктивный</span>
+                    </div>
+                }
+                @if (Model.Stats["averageScore"] >= 8)
+                {
+                    <div class="badge-item">
+                        <span class="material-icons badge-icon">star</span>
+                        <span>Мастер</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Статистика в карточках -->
+        <div class="stats-section">
+            <h2 class="section-title">
+                <span class="material-icons">insights</span>
+                Статистика
+            </h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--gradient-2);">
+                        <span class="material-icons">palette</span>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value">@Model.Stats["totalArtworks"]</div>
+                        <div class="stat-label">Всего работ</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--gradient-3);">
+                        <span class="material-icons">emoji_events</span>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value">@Model.Stats["averageScore"]<span class="stat-unit">/10</span></div>
+                        <div class="stat-label">Средний балл</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--score-excellent);">
+                        <span class="material-icons">fitness_center</span>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value">@Model.Stats["completedExercises"]</div>
+                        <div class="stat-label">Тренировок</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: var(--score-good);">
+                        <span class="material-icons">schedule</span>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-value">@Model.Stats["totalPracticeHours"]</div>
+                        <div class="stat-label">Часов практики</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Последние работы -->
+        <div class="recent-artworks-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="material-icons">collections</span>
+                    Последние работы
+                </h2>
+                <a asp-action="Artworks" class="view-all-link">
+                    Все работы
+                    <span class="material-icons">arrow_forward</span>
+                </a>
+            </div>
+
+            @if (Model.RecentArtworks.Any())
+            {
+                <div class="artworks-grid">
+                    @foreach (var artwork in Model.RecentArtworks)
+                    {
+                        <div class="artwork-card">
+                            <div class="artwork-image-container">
+                                <img src="@artwork.ImageUrl" alt="@artwork.Title" class="artwork-image" />
+                                @if (artwork.EvaluationScore.HasValue)
+                                {
+                                    <div class="artwork-score @GetScoreClass(artwork.EvaluationScore.Value)">
+                                        @artwork.EvaluationScore.Value/10
+                                    </div>
+                                }
+                            </div>
+                            <div class="artwork-info">
+                                <h5 class="artwork-title">@artwork.Title</h5>
+                                <div class="artwork-meta">
+                                    <span class="artwork-theme">@artwork.Theme</span>
+                                    <span class="artwork-date">@artwork.CreatedAt.ToString("dd.MM.yyyy")</span>
+                                </div>
+                                @if (!string.IsNullOrEmpty(artwork.Description))
+                                {
+                                    <p class="artwork-description">@artwork.Description</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <span class="material-icons">palette</span>
+                    </div>
+                    <h3>Пока нет работ</h3>
+                    <p>Создайте свою первую работу с помощью Art Trainer!</p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                        <span class="material-icons">add</span>
+                        Начать тренировку
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно загрузки аватара -->
+<div id="avatarUploadModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Загрузка аватара</h3>
+            <button class="modal-close" onclick="document.getElementById('avatarUploadModal').style.display='none'">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="avatarForm" asp-action="UploadAvatar" asp-controller="Profile" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="file-upload-area">
+                    <input type="file" id="modalAvatarFile" name="avatarFile" accept="image/*"
+                           onchange="previewAvatar(this)" style="display: none;" />
+                    <div class="upload-content" onclick="document.getElementById('modalAvatarFile').click()">
+                        <div class="upload-icon"><span class="material-icons">cloud_upload</span></div>
+                        <p>Кликните для выбора файла</p>
+                        <p class="upload-hint">JPG, PNG, WEBP до 5MB</p>
+                    </div>
+                </div>
+                <div id="avatarPreview" class="file-preview" style="display: none;">
+                    <img id="previewImage" src="#" alt="Preview" />
+                    <div class="file-info">
+                        <div class="file-name" id="fileName"></div>
+                        <div class="file-size" id="fileSize"></div>
+                    </div>
+                </div>
+                <div class="validation-error" id="modalAvatarError" style="display: none;">
+                    <span class="material-icons">error</span>
+                    <span id="modalAvatarErrorMessage"></span>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="document.getElementById('avatarUploadModal').style.display='none'">Отмена</button>
+            <button class="btn btn-primary" onclick="uploadAvatar()">Загрузить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно загрузки баннера -->
+<div id="bannerUploadModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Загрузка баннера</h3>
+            <button class="modal-close" onclick="document.getElementById('bannerUploadModal').style.display='none'">
+                <span class="material-icons">close</span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="bannerForm" asp-action="UploadBanner" asp-controller="Profile" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="file-upload-area">
+                    <input type="file" id="modalBannerFile" name="bannerFile" accept="image/*"
+                           onchange="previewBanner(this)" style="display: none;" />
+                    <div class="upload-content" onclick="document.getElementById('modalBannerFile').click()">
+                        <div class="upload-icon"><span class="material-icons">cloud_upload</span></div>
+                        <p>Кликните для выбора файла</p>
+                        <p class="upload-hint">JPG, PNG, WEBP до 10MB. Рекомендуемый размер: 1200x300px</p>
+                    </div>
+                </div>
+                <div id="bannerPreview" class="file-preview" style="display: none;">
+                    <img id="previewBannerImage" src="#" alt="Preview" />
+                    <div class="file-info">
+                        <div class="file-name" id="bannerFileName"></div>
+                        <div class="file-size" id="bannerFileSize"></div>
+                    </div>
+                </div>
+                <div class="validation-error" id="modalBannerError" style="display: none;">
+                    <span class="material-icons">error</span>
+                    <span id="modalBannerErrorMessage"></span>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="document.getElementById('bannerUploadModal').style.display='none'">Отмена</button>
+            <button class="btn btn-primary" onclick="uploadBanner()">Загрузить</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewAvatar(input) {
+            const preview = document.getElementById('avatarPreview');
+            const previewImage = document.getElementById('previewImage');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const errorElement = document.getElementById('modalAvatarError');
+
+            if (errorElement) errorElement.style.display = 'none';
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+
+                // Проверка типа файла
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    showModalError('modalAvatar', 'Неподдерживаемый формат файла');
+                    return;
+                }
+
+                // Проверка размера файла (5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    showModalError('modalAvatar', 'Файл слишком большой. Максимальный размер: 5MB');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    fileName.textContent = file.name;
+                    fileSize.textContent = formatFileSize(file.size);
+                    preview.style.display = 'flex';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewBanner(input) {
+            const preview = document.getElementById('bannerPreview');
+            const previewImage = document.getElementById('previewBannerImage');
+            const fileName = document.getElementById('bannerFileName');
+            const fileSize = document.getElementById('bannerFileSize');
+            const errorElement = document.getElementById('modalBannerError');
+
+            if (errorElement) errorElement.style.display = 'none';
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+
+                // Проверка типа файла
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    showModalError('modalBanner', 'Неподдерживаемый формат файла');
+                    return;
+                }
+
+                // Проверка размера файла (10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    showModalError('modalBanner', 'Файл слишком большой. Максимальный размер: 10MB');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    fileName.textContent = file.name;
+                    fileSize.textContent = formatFileSize(file.size);
+                    preview.style.display = 'flex';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showModalError(type, message) {
+            const errorElement = document.getElementById(`${type}Error`);
+            const messageElement = document.getElementById(`${type}ErrorMessage`);
+
+            if (errorElement && messageElement) {
+                messageElement.textContent = message;
+                errorElement.style.display = 'flex';
+            }
+        }
+
+        async function uploadAvatar() {
+            const form = document.getElementById('avatarForm');
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/Profile/UploadAvatar', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Обновляем аватар на странице
+                    const avatarImg = document.querySelector('#avatarContainer img');
+                    if (avatarImg) {
+                        avatarImg.src = result.avatarUrl + '?t=' + new Date().getTime();
+                    } else {
+                        const placeholder = document.querySelector('.avatar-placeholder');
+                        if (placeholder) {
+                            placeholder.outerHTML = `<img src="${result.avatarUrl}?t=${new Date().getTime()}" alt="Аватар" />`;
+                        }
+                    }
+
+                    // Обновляем миниатюру в хедере
+                    const headerAvatar = document.querySelector('.user-avatar-small');
+                    if (headerAvatar) {
+                        headerAvatar.src = result.avatarUrl + '?t=' + new Date().getTime();
+                    }
+
+                    document.getElementById('avatarUploadModal').style.display = 'none';
+                    showNotification('Аватар успешно обновлен!', 'success');
+                } else {
+                    showModalError('modalAvatar', result.error || 'Ошибка загрузки');
+                }
+            } catch (error) {
+                console.error('Error uploading avatar:', error);
+                showModalError('modalAvatar', 'Ошибка загрузки файла');
+            }
+        }
+
+        async function uploadBanner() {
+            const form = document.getElementById('bannerForm');
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/Profile/UploadBanner', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Обновляем баннер на странице
+                    const banner = document.querySelector('.profile-banner');
+                    if (banner) {
+                        banner.style.backgroundImage = `url('${result.bannerUrl}?t=${new Date().getTime()}')`;
+                    }
+
+                    document.getElementById('bannerUploadModal').style.display = 'none';
+                    showNotification('Баннер успешно обновлен!', 'success');
+                } else {
+                    showModalError('modalBanner', result.error || 'Ошибка загрузки');
+                }
+            } catch (error) {
+                console.error('Error uploading banner:', error);
+                showModalError('modalBanner', 'Ошибка загрузки файла');
+            }
+        }
+
+        // Функции кастомизации (заглушки)
+        function showBadges() {
+            showNotification('Раздел значков будет доступен в следующем обновлении!', 'info');
+        }
+
+        function showThemes() {
+            showNotification('Выбор тем будет доступен в следующем обновлении!', 'info');
+        }
+
+        function showGallerySettings() {
+            showNotification('Настройки галереи будут доступны в следующем обновлении!', 'info');
+        }
+
+        function showStatsSettings() {
+            showNotification('Настройки статистики будут доступны в следующем обновлении!', 'info');
+        }
+
+        function showNotification(message, type = 'info') {
+            // Используем существующую функцию showNotification
+            if (window.showNotification) {
+                window.showNotification(message, type);
+            } else {
+                alert(message);
+            }
+        }
+    </script>
+}
+
+@functions {
+    string GetStyleLabel(string style)
+    {
+        return style switch
+        {
+            "realism" => "Реализм",
+            "anime" => "Аниме",
+            "digital" => "Цифровой рисунок",
+            "watercolor" => "Акварель",
+            "oil" => "Масляная живопись",
+            "sketch" => "Эскиз",
+            "fantasy" => "Фэнтези",
+            "impressionism" => "Импрессионизм",
+            "abstract" => "Абстракция",
+            _ => style
+        };
+    }
+
+    string GetDifficultyLabel(string difficulty)
+    {
+        return difficulty switch
+        {
+            "beginner" => "Начинающий",
+            "intermediate" => "Средний",
+            "advanced" => "Продвинутый",
+            _ => difficulty
+        };
+    }
+
+    string GetScoreClass(int score)
+    {
+        return score >= 9 ? "excellent" :
+               score >= 7 ? "good" :
+               score >= 5 ? "average" : "poor";
+    }
+}
+
+<style>
+    /* Основные стили */
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* Баннер профиля */
+    .profile-banner {
+        height: 300px;
+        border-radius: 20px;
+        position: relative;
+        margin-bottom: 120px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .banner-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.7));
+        display: flex;
+        align-items: flex-end;
+        padding: 20px;
+    }
+
+    .banner-upload-btn {
+        background: rgba(255,255,255,0.2);
+        border: 2px solid rgba(255,255,255,0.4);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+        .banner-upload-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+    /* Аватарка */
+    .profile-main {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+        gap: 30px;
+    }
+
+    .profile-avatar-section {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .profile-avatar-container {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        margin-bottom: 20px;
+    }
+
+    .profile-avatar {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 6px solid var(--bg-card);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    .avatar-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        cursor: pointer;
+    }
+
+    .profile-avatar-container:hover .avatar-overlay {
+        opacity: 1;
+    }
+
+    .avatar-overlay .material-icons {
+        color: white;
+        font-size: 32px;
+    }
+
+    .profile-name {
+        font-size: 2.5em;
+        font-weight: 800;
+        margin-bottom: 5px;
+        color: var(--text-primary);
+    }
+
+    .profile-email {
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+        font-size: 1.1em;
+    }
+
+    .profile-bio {
+        font-size: 1.1em;
+        line-height: 1.6;
+        color: var(--text-primary);
+        max-width: 500px;
+        padding: 15px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 12px;
+        border-left: 4px solid var(--primary-color);
+    }
+
+        .profile-bio.empty-bio {
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-style: dashed;
+            border-color: var(--border-color);
+        }
+
+            .profile-bio.empty-bio:hover {
+                background: rgba(255,255,255,0.08);
+                border-color: var(--primary-light);
+            }
+
+    /* Кнопки действий */
+    .profile-actions {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: var(--gradient-2);
+        color: white;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+    .btn-outline {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+    /* Статистика */
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 30px;
+        color: var(--text-primary);
+        font-size: 1.5em;
+    }
+
+    .stats-section {
+        margin-bottom: 50px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .stat-card {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 25px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        animation: slideUp 0.6s ease forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: var(--bg-card-hover);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .stat-icon .material-icons {
+            color: white;
+            font-size: 30px;
+        }
+
+    .stat-info {
+        flex: 1;
+    }
+
+    .stat-value {
+        font-size: 2em;
+        font-weight: 800;
+        color: var(--text-primary);
+    }
+
+    .stat-unit {
+        font-size: 0.6em;
+        opacity: 0.8;
+        margin-left: 2px;
+    }
+
+    .stat-label {
+        color: var(--text-secondary);
+        font-size: 0.9em;
+    }
+
+    /* Детали профиля */
+    .profile-details-section {
+        margin-bottom: 50px;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 25px;
+    }
+
+    .details-card {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 25px;
+        border: 1px solid var(--border-color);
+    }
+
+    .details-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        color: var(--primary-light);
+        font-size: 1.2em;
+    }
+
+    .details-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--text-primary);
+    }
+
+        .detail-item .material-icons {
+            color: var(--text-secondary);
+            font-size: 20px;
+        }
+
+    .website-link {
+        color: var(--accent-color);
+        text-decoration: none;
+    }
+
+        .website-link:hover {
+            text-decoration: underline;
+        }
+
+    /* Социальные сети */
+    .social-links-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+    }
+
+    .social-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 15px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: var(--text-primary);
+        transition: all 0.3s ease;
+        background: rgba(255,255,255,0.05);
+    }
+
+        .social-link:hover {
+            transform: translateY(-2px);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .social-link.instagram:hover {
+            background: linear-gradient(45deg, #833AB4, #E1306C, #F56040);
+            color: white;
+        }
+
+        .social-link.artstation:hover {
+            background: #13AFF0;
+            color: white;
+        }
+
+        .social-link.deviantart:hover {
+            background: #05CC47;
+            color: white;
+        }
+
+        .social-link.pinterest:hover {
+            background: #E60023;
+            color: white;
+        }
+
+    .no-socials {
+        color: var(--text-secondary);
+        font-style: italic;
+        text-align: center;
+        padding: 20px;
+    }
+
+    /* Предпочтения */
+    .preferences-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .preference-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+        .preference-item:last-child {
+            border-bottom: none;
+        }
+
+    .preference-label {
+        color: var(--text-secondary);
+    }
+
+    .preference-value {
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    /* Работы */
+    .recent-artworks-section {
+        margin-bottom: 50px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .view-all-link {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--primary-light);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .view-all-link:hover {
+            color: var(--primary-color);
+            gap: 10px;
+        }
+
+    .artworks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 25px;
+    }
+
+    .artwork-card {
+        background: var(--bg-card);
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+        .artwork-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+    .artwork-image-container {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .artwork-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .artwork-card:hover .artwork-image {
+        transform: scale(1.05);
+    }
+
+    .artwork-score {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9em;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+        .artwork-score.excellent {
+            background: var(--score-excellent);
+        }
+
+        .artwork-score.good {
+            background: var(--score-good);
+        }
+
+        .artwork-score.average {
+            background: var(--score-average);
+        }
+
+        .artwork-score.poor {
+            background: var(--score-poor);
+        }
+
+    .artwork-info {
+        padding: 20px;
+    }
+
+    .artwork-title {
+        margin: 0 0 10px 0;
+        color: var(--text-primary);
+        font-size: 1.1em;
+    }
+
+    .artwork-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 0.9em;
+        color: var(--text-secondary);
+    }
+
+    .artwork-description {
+        color: var(--text-primary);
+        font-size: 0.95em;
+        line-height: 1.5;
+        margin: 10px 0 0 0;
+        opacity: 0.9;
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 40px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 16px;
+        border: 2px dashed var(--border-color);
+    }
+
+    .empty-state-icon {
+        font-size: 4em;
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        color: var(--text-primary);
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: var(--text-secondary);
+        margin-bottom: 25px;
+    }
+
+    /* Прогресс */
+    .progress-section {
+        margin-bottom: 50px;
+    }
+
+    .progress-chart-placeholder {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 30px;
+        border: 1px solid var(--border-color);
+    }
+
+        .progress-chart-placeholder p {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+        }
+
+    .progress-bars {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .progress-bar-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .progress-label {
+        min-width: 100px;
+        color: var(--text-primary);
+    }
+
+    .progress-bar {
+        flex: 1;
+        height: 10px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--gradient-2);
+        border-radius: 5px;
+        transition: width 1s ease;
+    }
+
+    .progress-percent {
+        min-width: 40px;
+        text-align: right;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    /* Модальное окно */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.7);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+    }
+
+    .modal-content {
+        background: var(--bg-card);
+        border-radius: 20px;
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .modal-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-primary);
+        }
+
+    .modal-body {
+        padding: 30px;
+    }
+
+    .bio-textarea {
+        width: 100%;
+        min-height: 150px;
+        padding: 15px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 1em;
+        line-height: 1.5;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+        .bio-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+        }
+
+    .modal-footer {
+        padding: 20px 30px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+    }
+
+    .btn-secondary {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+    }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+    /* Анимации */
+    @@keyframes slideUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @@keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+
+    /* Адаптивность */
+    @@media (max-width: 768px) {
+        .profile-main {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .profile-actions {
+            justify-content: center;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .artworks-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-banner {
+            height: 200px;
+            margin-bottom: 80px;
+        }
+
+        .profile-avatar-container {
+            width: 150px;
+            height: 150px;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+    }
+</style>
